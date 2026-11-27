@@ -1,0 +1,8 @@
+{
+  "azureFunctions.projectSubpath": "src/ContactForm.Functions",
+  "azureFunctions.deploySubpath": "src/ContactForm.Functions/bin/Release/net10.0/publish",
+  "azureFunctions.projectLanguage": "C#",
+  "azureFunctions.projectRuntime": "~4",
+  "azureFunctions.preDeployTask": "publish (functions)",
+  "debug.internalConsoleOptions": "neverOpen"
+}
