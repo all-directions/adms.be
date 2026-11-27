@@ -19,8 +19,8 @@ Controles per inzending:
 
 | Map | Wat |
 |---|---|
-| `src/ContactForm.Core` | Alle logica (validatie, Turnstile, Brevo). Alleen .NET 8, geen packages. |
-| `src/ContactForm.Functions` | De Azure Function (.NET 8 isolated worker), een dunne laag rond Core. |
+| `src/ContactForm.Core` | Alle logica (validatie, Turnstile, Brevo). Alleen .NET 10, geen packages. |
+| `src/ContactForm.Functions` | De Azure Function (.NET 10 isolated worker), een dunne laag rond Core. |
 | `tests/ContactForm.SelfTest` | Zelftest: `dotnet run --project tests/ContactForm.SelfTest`. |
 
 ## Instellingen (app settings van de Function App)
@@ -62,14 +62,15 @@ en secret `1x0000000000000000000000000000000AA` (altijd geslaagd).
 
 Volgens de vaste naamgeving, in `rg-web-prod-weu`, subscription *Betalen naar gebruik*:
 
-1. **Function App** `func-contactform-prod-weu`, hostingplan **Flex Consumption**, runtime **.NET 8 isolated**,
-   regio West Europe. De portal maakt er een storage account bij (bv. `stcontactformprodweu`).
-   Tags `omgeving=prod`, `workload=web`.
+1. **Function App** `func-contactform-prod-weu`, hostingplan **Flex Consumption**, runtime **.NET 10 isolated**,
+   regio West Europe, instance size 512 MB. Storage account `rgwebprodweua2d3`, Application Insights
+   `func-contactform-prod-weu`. Tags `omgeving=prod`, `workload=web`. *(Aangemaakt op 27-11-2026.)*
+   Adres (unieke standaardhostname): `https://func-contactform-prod-weu-chbta2hmaze4ddad.westeurope-01.azurewebsites.net`
 2. Zet de app settings hierboven (*Settings → Environment variables*).
 3. Publiceer, bijvoorbeeld vanuit Visual Studio (*Publish → Azure → Azure Function App*) of met
    `func azure functionapp publish func-contactform-prod-weu` vanuit `src/ContactForm.Functions`.
    Automatisch publiceren kan met de workflow in `.github/workflows/deploy.yml` (zie daar).
-4. Test: `https://func-contactform-prod-weu.azurewebsites.net/api/contact` moet op een `GET` een 404
+4. Test: `https://func-contactform-prod-weu-chbta2hmaze4ddad.westeurope-01.azurewebsites.net/api/contact` moet op een `GET` een 404
    geven, en op een `POST` zonder origin `{"ok":false,"code":"unknown_site"}` of `origin_not_allowed`.
 
 ## Kosten
