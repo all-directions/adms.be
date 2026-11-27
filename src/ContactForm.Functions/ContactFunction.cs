@@ -14,19 +14,14 @@ public sealed class ContactFunction(ContactService service, ILogger<ContactFunct
 
     [Function("contact")]
     public async Task<HttpResponseData> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", "options", Route = "contact")] HttpRequestData req,
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "contact")] HttpRequestData req,
         CancellationToken ct)
     {
+        // De formulieren posten als text/plain (een "simple request"), dus de browser stuurt geen
+        // CORS-preflight (OPTIONS). Die zou op Flex Consumption de Function ook niet bereiken.
+        // Zet in de Function App GEEN CORS-instellingen: de header hieronder volstaat.
         var origin = Header(req, "Origin");
         var known = service.IsKnownOrigin(origin);
-
-        // CORS-preflight. Zet in de Function App zelf GEEN CORS-instellingen: dan neemt het platform dit over.
-        if (string.Equals(req.Method, "OPTIONS", StringComparison.OrdinalIgnoreCase))
-        {
-            var pre = req.CreateResponse(known ? HttpStatusCode.NoContent : HttpStatusCode.Forbidden);
-            if (known) AddCors(pre, origin!, preflight: true);
-            return pre;
-        }
 
         ContactRequest? body = null;
         try
@@ -50,6 +45,8 @@ public sealed class ContactFunction(ContactService service, ILogger<ContactFunct
         var result = await service.HandleAsync(body, origin, ClientIp(req), ct);
         if (result.StatusCode == 200)
             log.LogInformation("Formulier verwerkt voor {Site}", body?.Site);
+        else if (result.StatusCode >= 500)
+            log.LogError("Formulier niet verstuurd: {Code} (site {Site}): {Detail}", result.Code, body?.Site, result.Detail);
         else
             log.LogWarning("Formulier geweigerd: {Code} (site {Site}, origin {Origin})", result.Code, body?.Site, origin);
 
@@ -59,23 +56,18 @@ public sealed class ContactFunction(ContactService service, ILogger<ContactFunct
     private static async Task<HttpResponseData> Json(HttpRequestData req, string? origin, bool known, HttpStatusCode status, string code)
     {
         var resp = req.CreateResponse(status);
-        if (known) AddCors(resp, origin!, preflight: false);
+        if (known) AddCors(resp, origin!);
         resp.Headers.Add("Content-Type", "application/json; charset=utf-8");
         resp.Headers.Add("Cache-Control", "no-store");
         await resp.WriteStringAsync(JsonSerializer.Serialize(new { ok = status == HttpStatusCode.OK, code }));
         return resp;
     }
 
-    private static void AddCors(HttpResponseData resp, string origin, bool preflight)
+    /// <summary>Zonder deze header mag de browser het antwoord niet lezen (en toont het formulier een fout).</summary>
+    private static void AddCors(HttpResponseData resp, string origin)
     {
         resp.Headers.Add("Access-Control-Allow-Origin", origin);
         resp.Headers.Add("Vary", "Origin");
-        if (preflight)
-        {
-            resp.Headers.Add("Access-Control-Allow-Methods", "POST, OPTIONS");
-            resp.Headers.Add("Access-Control-Allow-Headers", "Content-Type");
-            resp.Headers.Add("Access-Control-Max-Age", "86400");
-        }
     }
 
     private static string? Header(HttpRequestData req, string name) =>

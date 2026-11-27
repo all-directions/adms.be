@@ -46,9 +46,9 @@ aan de Turnstile-widget. Er hoeft geen code te veranderen.
 de browser stuurt dan geen preflight (`OPTIONS`). Op Flex Consumption komt die preflight niet bij de Function
 terecht, waardoor een post met `application/json` door de browser geblokkeerd wordt.
 
-**Stel in de Function App geen CORS in** (*API → CORS* leeg laten). De Function beantwoordt de
-CORS-preflight zelf, alleen voor origins van geconfigureerde sites. Als je in het platform CORS instelt,
-neemt Azure dat over.
+**Stel in de Function App geen CORS in** (*API → CORS* leeg laten). De Function zet zelf
+`Access-Control-Allow-Origin` op het antwoord, alleen voor origins van geconfigureerde sites. Als je in het
+platform CORS instelt, neemt Azure dat over. De Function accepteert alleen `POST`.
 
 ## Turnstile (Cloudflare)
 
@@ -86,4 +86,6 @@ de opslag van het storage account (cent-niveau). Brevo Free laat 300 mails per d
 
 `{"ok":true,"code":"ok"}` met 200. Anders `ok:false` met onder meer `unknown_site`, `origin_not_allowed` (403),
 `captcha_missing` (400), `captcha_failed` of `captcha_host_mismatch` (403), `invalid_email` of
-`field_too_long` (400), en `mail_failed` (502). De reden staat ook in de logs (Application Insights / Log stream).
+`field_too_long` (400), en `mail_failed` (502). De reden staat ook in de logs (Application Insights / Log stream):
+geweigerde formulieren als *Warning*, en bij `mail_failed` een *Error* met de foutmelding van Brevo
+(bv. een ongeldige API-sleutel of een niet-geverifieerde afzender). Die details gaan nooit naar de browser.

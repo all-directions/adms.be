@@ -52,12 +52,16 @@ public sealed class MailMessage
     public string? FromName { get; init; }
 }
 
-public sealed record ContactResult(int StatusCode, string Code)
+/// <summary>
+/// Resultaat van een inzending. <see cref="Detail"/> is alleen voor de log (bv. de foutmelding van Brevo)
+/// en gaat nooit terug naar de browser.
+/// </summary>
+public sealed record ContactResult(int StatusCode, string Code, string? Detail = null)
 {
     public static readonly ContactResult Ok = new(200, "ok");
     public static ContactResult Bad(string code) => new(400, code);
     public static ContactResult Forbidden(string code) => new(403, code);
-    public static ContactResult Failed(string code) => new(502, code);
+    public static ContactResult Failed(string code, string? detail = null) => new(502, code, detail);
 }
 
 public interface ITurnstileVerifier

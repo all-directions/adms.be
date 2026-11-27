@@ -76,7 +76,7 @@ Check("te lang veld -> 400", ok.Code == "field_too_long");
 Check("ongeldige veldnaam -> 400", ok.Code == "invalid_field_name");
 
 (ok, _) = await Run(Req(), mailFails: true);
-Check("mailfout -> 502", ok.StatusCode == 502);
+Check("mailfout -> 502 met reden voor de log", ok.StatusCode == 502 && ok.Detail is not null && ok.Detail.Contains("kapot"));
 
 (ok, mail) = await Run(Req(r => r.Site = "adenso.be"), origin: "https://test.adenso.be", captchaHost: "test.adenso.be");
 Check("extra origin uit instellingen", ok.StatusCode == 200 && mail.Sent.Single().To == "info@adenso.be");

@@ -40,7 +40,7 @@ public sealed partial class ContactService(
         return [$"https://{domain}", $"https://www.{domain}"];
     }
 
-    /// <summary>Is deze origin toegelaten voor eender welke site? (voor de CORS-preflight)</summary>
+    /// <summary>Is deze origin toegelaten voor eender welke site? (bepaalt of het antwoord een CORS-header krijgt)</summary>
     public bool IsKnownOrigin(string? origin)
     {
         if (origin is null || !Uri.TryCreate(origin, UriKind.Absolute, out var u)) return false;
@@ -98,9 +98,10 @@ public sealed partial class ContactService(
         {
             await mail.SendAsync(message, ct);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return ContactResult.Failed("mail_failed");
+            // De reden (bv. "Brevo 401: Key not found") komt in de log, niet in het antwoord aan de browser.
+            return ContactResult.Failed("mail_failed", $"{ex.GetType().Name}: {ex.Message}");
         }
         return ContactResult.Ok;
     }
