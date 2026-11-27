@@ -1,0 +1,16 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+
+    "Turnstile__SecretKey": "1x0000000000000000000000000000000AA",
+    "Brevo__ApiKey": "<brevo-api-key>",
+    "Mail__From": "webformulier@alldirections.be",
+
+    "Sites__hippocampus_be__To": "chef@hippocampus.be",
+    "Sites__hippocampus_be__Name": "Hippocampus",
+    "Sites__hippocampus_be__Subject": "Infoaanvraag via website Hippocampus",
+    "Sites__hippocampus_be__Origins": "https://www.hippocampus.be,https://hippocampus.be,http://localhost:8080"
+  }
+}

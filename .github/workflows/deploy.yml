@@ -1,0 +1,42 @@
+# Publiceert de Function bij een push naar main (of manueel).
+# Vooraf eenmalig (zie README): een app-registratie met federated credential voor deze repo
+# (Entra ID -> App registrations -> Certificates & secrets -> Federated credentials -> GitHub Actions,
+#  entity: branch main), rol "Website Contributor" op de Function App, en drie repo-secrets:
+# AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID.
+name: Deploy formulier-Function (adms.be)
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  APP_NAME: func-contactform-prod-weu
+  PROJECT: src/ContactForm.Functions
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Zelftest
+        run: dotnet run --project tests/ContactForm.SelfTest
+      - name: Build
+        run: dotnet publish ${{ env.PROJECT }} -c Release -o ./publish
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ env.APP_NAME }}
+          package: ./publish
