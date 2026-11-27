@@ -42,6 +42,10 @@ De **sleutel** van een site is de domeinnaam zonder `www.`, waarin alles behalve
 Een nieuwe website toevoegen: zet `Sites__<sleutel>__To` (en eventueel `Name`) en voeg de hostname toe
 aan de Turnstile-widget. Er hoeft geen code te veranderen.
 
+**Formulieren posten best als `Content-Type: text/plain`** (de body is wel JSON). Dat is een *simple request*:
+de browser stuurt dan geen preflight (`OPTIONS`). Op Flex Consumption komt die preflight niet bij de Function
+terecht, waardoor een post met `application/json` door de browser geblokkeerd wordt.
+
 **Stel in de Function App geen CORS in** (*API → CORS* leeg laten). De Function beantwoordt de
 CORS-preflight zelf, alleen voor origins van geconfigureerde sites. Als je in het platform CORS instelt,
 neemt Azure dat over.
