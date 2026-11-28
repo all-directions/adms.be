@@ -71,9 +71,14 @@ Volgens de vaste naamgeving, in `rg-web-prod-weu`, subscription *Betalen naar ge
    `func-contactform-prod-weu`. Tags `omgeving=prod`, `workload=web`. *(Aangemaakt op 27-11-2026.)*
    Adres (unieke standaardhostname): `https://func-contactform-prod-weu-chbta2hmaze4ddad.westeurope-01.azurewebsites.net`
 2. Zet de app settings hierboven (*Settings → Environment variables*).
-3. Publiceer, bijvoorbeeld vanuit Visual Studio (*Publish → Azure → Azure Function App*) of met
-   `func azure functionapp publish func-contactform-prod-weu` vanuit `src/ContactForm.Functions`.
-   Automatisch publiceren kan met de workflow in `.github/workflows/deploy.yml` (zie daar).
+3. **Publiceren gebeurt automatisch via GitHub Actions** (`.github/workflows/deploy.yml`): bij elke push naar
+   `main` die iets in `src/` wijzigt, of manueel via *Actions → Deploy formulier-Function → Run workflow*.
+   De workflow draait eerst de zelftest; faalt die, dan wordt er niets gepubliceerd.
+   GitHub meldt zich aan zonder wachtwoord (OIDC) met de app-registratie `github-adms-be-deploy`
+   (Entra ID, federated credential voor `all-directions/adms.be`, branch `main`), die alleen de rol
+   *Website Contributor* op `func-contactform-prod-weu` heeft. Repo-secrets: `AZURE_CLIENT_ID`,
+   `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`. Manueel publiceren vanuit VS Code
+   (*Azure Functions: Deploy to Function App*) kan nog altijd, maar is niet nodig.
 4. Test: `https://func-contactform-prod-weu-chbta2hmaze4ddad.westeurope-01.azurewebsites.net/api/contact` moet op een `GET` een 404
    geven, en op een `POST` zonder origin `{"ok":false,"code":"unknown_site"}` of `origin_not_allowed`.
 
