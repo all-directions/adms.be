@@ -84,6 +84,13 @@ Check("extra origin uit instellingen", ok.StatusCode == 200 && mail.Sent.Single(
 (ok, _) = await Run(Req(r => r.Site = "adenso.be"), origin: "https://adenso.be", captchaHost: "adenso.be");
 Check("origin niet in expliciete lijst -> 403", ok.StatusCode == 403);
 
+(ok, mail) = await Run(Req(r => r.Subject = "Reservatieaanvraag: za 13 dec 2026, 19:00, 4 pers.\r\nBcc: x@y.z"));
+var subj = mail.Sent.Single().Subject;
+Check("onderwerp uit formulier krijgt sitenaam en geen regeleinden",
+    subj.StartsWith("Hippocampus: Reservatieaanvraag: za 13 dec 2026") && !subj.Contains('\n') && !subj.Contains('\r'));
+(ok, mail) = await Run(Req());
+Check("zonder onderwerp: standaardonderwerp", mail.Sent.Single().Subject == "Bericht via Hippocampus");
+
 Check("SiteKey", ContactService.SiteKey("WWW.Hippocampus.be") == "hippocampus_be" && ContactService.SiteKey("be-happy.be") == "be_happy_be");
 var svc0 = new ContactService(sites, new FakeTurnstile(null), new FakeMail(false));
 Check("IsKnownOrigin", svc0.IsKnownOrigin("https://hippocampus.be/") && svc0.IsKnownOrigin("https://test.adenso.be") && !svc0.IsKnownOrigin("https://evil.example") && !svc0.IsKnownOrigin("https://adenso.be"));

@@ -124,7 +124,9 @@ public sealed partial class ContactService(
         Dictionary<string, ContactField> fields, string? replyTo)
     {
         var name = string.IsNullOrWhiteSpace(site.Name) ? domain : site.Name;
-        var subject = string.IsNullOrWhiteSpace(site.Subject) ? $"Bericht via {name}" : site.Subject;
+        var subject = !string.IsNullOrWhiteSpace(req.Subject)
+            ? $"{name}: {Clean(req.Subject, 120)}"
+            : string.IsNullOrWhiteSpace(site.Subject) ? $"Bericht via {name}" : site.Subject;
 
         var html = new StringBuilder();
         var text = new StringBuilder();

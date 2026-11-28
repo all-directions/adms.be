@@ -15,6 +15,11 @@ Controles per inzending:
    moet geldig zijn, zonder regeleinden (geen header-injectie).
 6. De mail gaat via de API van Brevo naar het vaste adres. Het adres van de bezoeker wordt de Reply-To.
 
+Het formulier mag een eigen onderwerp meesturen (`"subject"`), bv. voor een reservatieaanvraag. Dat wordt
+opgeschoond (geen regeleinden, max. 120 tekens) en krijgt altijd de naam van de site ervoor, bv.
+*"Hippocampus: Reservatieaanvraag: za 13 dec 2026, 19:00, 4 pers. – Jan Peeters"*. Zonder onderwerp geldt
+`Sites__<sleutel>__Subject` of *"Bericht via &lt;Name&gt;"*.
+
 ## Inhoud
 
 | Map | Wat |

@@ -10,6 +10,12 @@ public sealed class ContactRequest
     [JsonPropertyName("page")] public string? Page { get; set; }
     [JsonPropertyName("turnstileToken")] public string? TurnstileToken { get; set; }
 
+    /// <summary>
+    /// Optioneel onderwerp vanuit het formulier, bv. "Reservatieaanvraag: za 13 dec 2026, 19:00, 4 pers.".
+    /// Wordt opgeschoond en krijgt altijd de naam van de site ervoor; het ontvangstadres blijft vast.
+    /// </summary>
+    [JsonPropertyName("subject")] public string? Subject { get; set; }
+
     /// <summary>Honeypot: een mens laat dit leeg.</summary>
     [JsonPropertyName("website")] public string? Website { get; set; }
 
